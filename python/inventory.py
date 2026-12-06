@@ -1,7 +1,7 @@
 """In-memory inventory for products priced in AUD."""
 
 from dataclasses import dataclass, replace
-from decimal import Decimal
+from decimal import MAX_EMAX, MIN_EMIN, Context, Decimal, localcontext
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +80,31 @@ class Inventory:
                 "Confirm removal to proceed."
             )
         del self._products[product_id]
+
+    def total_value(self) -> Decimal:
+        """Return the exact stock value in AUD, expressed to two decimal places."""
+        zero = Decimal("0.00")
+        valued_products = [
+            product
+            for product in self._products.values()
+            if product.quantity and product.unit_price
+        ]
+        if not valued_products:
+            return zero
+
+        # Allow for a carry in each multiplication, two cents digits, and
+        # extra digits when summing the line totals.
+        line_digits = max(
+            Decimal(product.quantity).adjusted() + product.unit_price.adjusted() + 4
+            for product in valued_products
+        )
+        precision = line_digits + len(str(len(valued_products)))
+        with localcontext(Context(prec=precision, Emax=MAX_EMAX, Emin=MIN_EMIN)):
+            total = sum(
+                (product.quantity * product.unit_price for product in valued_products),
+                start=zero,
+            )
+            return total.quantize(zero)
 
     @staticmethod
     def _validate_stock_amount(amount: int) -> None:
