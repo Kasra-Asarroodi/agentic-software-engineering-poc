@@ -1,6 +1,6 @@
 """In-memory inventory for products priced in AUD."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 
@@ -28,6 +28,10 @@ class Product:
             raise ValueError("Unit price must have at most two decimal places.")
 
 
+class ConfirmationRequiredError(ValueError):
+    """Removing a product with remaining stock requires confirmation."""
+
+
 class Inventory:
     """Store products by their exact IDs for the lifetime of this instance."""
 
@@ -49,3 +53,35 @@ class Inventory:
     def list_products(self) -> list[Product]:
         """Return a list of products in insertion order."""
         return list(self._products.values())
+
+    def increase_stock(self, product_id: str, amount: int) -> None:
+        """Add a positive integer amount to an existing product's stock."""
+        product = self.get_product(product_id)
+        self._validate_stock_amount(amount)
+        self._products[product_id] = replace(product, quantity=product.quantity + amount)
+
+    def decrease_stock(self, product_id: str, amount: int) -> None:
+        """Subtract a positive integer amount up to the available stock."""
+        product = self.get_product(product_id)
+        self._validate_stock_amount(amount)
+        if amount > product.quantity:
+            raise ValueError(
+                f"Cannot decrease stock for {product_id!r}: "
+                f"requested {amount}, available {product.quantity}."
+            )
+        self._products[product_id] = replace(product, quantity=product.quantity - amount)
+
+    def remove_product(self, product_id: str, *, confirm: bool = False) -> None:
+        """Remove a product, requiring confirm=True when stock remains."""
+        product = self.get_product(product_id)
+        if product.quantity > 0 and confirm is not True:
+            raise ConfirmationRequiredError(
+                f"Product {product_id!r} has {product.quantity} units in stock. "
+                "Confirm removal to proceed."
+            )
+        del self._products[product_id]
+
+    @staticmethod
+    def _validate_stock_amount(amount: int) -> None:
+        if type(amount) is not int or amount <= 0:
+            raise ValueError("Stock adjustment must be a positive integer.")
