@@ -1,46 +1,32 @@
-# Agentic Software Engineering — Proof of Concept
+# Learning Log
 
-## Project Overview
+## Milestone 001 — Initial Agent Supervision
 
-This project explores how AI coding agents can be integrated into a professional software development workflow while maintaining human oversight and engineering quality.
+### Concepts Learned
 
-The project uses a Python transaction discrepancy application as its initial codebase.
+- Requirements engineering
+- Functional and non-functional requirements
+- Business rules
+- Acceptance criteria
+- Human oversight of AI-generated software
+- Task-specific Git branches
+- Pull request reviews
+- Repository-level agent instructions
+- Git branch ahead and behind counts
 
-## Objectives
+### Key Lessons
 
-- Delegate software requirements to an AI coding agent.
-- Implement automated testing using GitHub Actions.
-- Evaluate AI-generated code for correctness and maintainability.
-- Practise human-in-the-loop code review.
-- Investigate how AI agents respond to changing requirements.
-- Document engineering decisions, limitations and lessons learned.
+AI agents can make reasonable technical decisions that do not necessarily align with the human engineer's expectations.
 
-## Technologies
+Requirements should specify important constraints, including repository structure and expected code quality.
 
-- Python
-- Git and GitHub
-- GitHub Actions
-- OpenAI Codex
-- VS Code
-- Python unittest
+Passing tests alone does not establish that software is correct or maintainable.
 
-## Development Workflow
+Human review remains necessary before merging AI-generated code.
 
-1. Define requirements and acceptance criteria.
-2. Delegate implementation to the AI agent.
-3. Review the generated pull request.
-4. Verify automated test results.
-5. Provide feedback and request corrections where necessary.
-6. Approve and merge verified changes.
+### Next Learning Objectives
 
-## Project Status
-
-Initial setup — in progress.
-
-## Documentation
-
-- `docs/requirements.md` — Project requirements
-- `docs/agent-prompts.md` — Instructions provided to the AI agent
-- `docs/review-log.md` — Human code reviews and verification
-- `docs/decision-log.md` — Engineering decisions and trade-offs
-- `docs/learning-log.md` — Lessons learned throughout development 
+- Understand the agent's Python implementation.
+- Review automated unit tests.
+- Evaluate how the agent responds to corrective feedback.
+- Implement continuous integration using GitHub Actions.
