@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class Product:
     """A validated snapshot of a product and its available stock."""
 
@@ -18,12 +18,16 @@ class Product:
             raise ValueError("Product ID must be a non-empty string.")
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("Product name must be a non-empty string.")
+
+        # An exact int check rejects True and False, which are also ints in Python.
         if type(self.quantity) is not int or self.quantity < 0:
             raise ValueError("Initial quantity must be a non-negative integer.")
+
         if not isinstance(self.unit_price, Decimal) or not self.unit_price.is_finite():
             raise ValueError("Unit price must be a finite Decimal in AUD.")
         if self.unit_price < 0:
             raise ValueError("Unit price must be non-negative.")
+        # The Decimal exponent preserves the entered precision, including trailing zeros.
         if self.unit_price.as_tuple().exponent < -2:
             raise ValueError("Unit price must have at most two decimal places.")
 
@@ -35,7 +39,9 @@ class Inventory:
         self._products: dict[str, Product] = {}
 
     def add_product(self, product: Product) -> None:
-        """Store a product, raising ValueError if its ID is already present."""
+        """Store a Product, raising TypeError for other objects or ValueError for duplicates."""
+        if not isinstance(product, Product):
+            raise TypeError("Inventory can only add Product objects.")
         if product.product_id in self._products:
             raise ValueError(f"Product ID {product.product_id!r} already exists.")
         self._products[product.product_id] = product
